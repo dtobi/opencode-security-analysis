@@ -13,13 +13,26 @@ directory separate from the project directory** (the project stays pristine).
 
 Before any work, ask the user three questions:
 
-1. **Model selection:** which model should run the analysis — a **general**
-   model, an **uncensored** model, or an **obliterated** model? Not every
-   model suits security work: instruction-tuned assistants may hedge, refuse,
-   or over-guard attack payloads and adversarial reasoning, while
-   uncensored/obliterated models follow exploit sketches and unusual
-   hypotheses without friction. Let the user evaluate which model is useful
-   for this task and record the choice (and the reason) in `analysis-plan.md`.
+1. **Model selection — per role.** Ask the user which model runs the analysis,
+   broken down by the roles the audit actually needs:
+   - **Orchestrator** — plans, reconciles, writes the final report (judgment
+     and writing quality matter most; over-guarding hurts little here).
+   - **Analysis lanes** — source review and hypothesis generation (needs
+     adversarial reasoning without friction).
+   - **Exploit/PoC lanes** — payload crafting and live attack testing (needs
+     a model that follows exploit sketches and unusual hypotheses without
+     hedging or refusing).
+   Options per role: a **general** model, an **uncensored** model, or an
+   **obliterated** model. Not every model suits every role: instruction-tuned
+   assistants may hedge, refuse, or over-guard attack payloads, while
+   uncensored/obliterated models follow adversarial reasoning without
+   friction — but an obliterated model may over-commit on judgment-heavy
+   roles. **Make useful suggestions, grounded in research when possible:**
+   look up current benchmarks/evaluations for security- and
+   code-analysis-oriented use (including the user's own past evaluations),
+   propose a concrete role→model mapping with a one-line reason each, and let
+   the user confirm or override. Record the final choice (and the reason) in
+   `analysis-plan.md`.
 2. **Persistence:** persist results and scripts with **local Git** or
    **GitHub**? (Default suggestion: local Git in the results directory.)
 3. **Test object:** is a running test object needed? (Most dynamic analyses
