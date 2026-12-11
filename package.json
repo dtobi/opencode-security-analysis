@@ -1,0 +1,24 @@
+{
+  "name": "opencode-security-analysis",
+  "version": "0.1.0",
+  "description": "OpenCode skill: full security analysis & penetration-test protocol — orient on source, research the taxonomy, hypothesize per function, Docker test object, PoCs with CBSS scoring, ranked final report with metrics",
+  "files": [
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dtobi/opencode-security-analysis.git"
+  },
+  "keywords": [
+    "opencode",
+    "skill",
+    "security",
+    "pentest",
+    "audit",
+    "owasp",
+    "cbss"
+  ]
+}
