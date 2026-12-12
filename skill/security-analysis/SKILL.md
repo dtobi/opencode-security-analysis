@@ -1,6 +1,6 @@
 ---
 name: security-analysis
-description: Run a full security analysis and penetration test of a software project — orient on the source, research the relevant vulnerability taxonomy, hypothesize per component and function, build a Docker test object, write PoCs with docs, score findings with CBSS, and produce a final ranked report with metrics. Use when asked to analyze, audit, pentest, or review a codebase for vulnerabilities.
+description: Run a full security analysis and penetration test of a software project — orient on the source, research the relevant vulnerability taxonomy, hypothesize per function, build a Docker test object, write PoCs with docs, score findings with CBSS, verify each PoC independently with a per-PoC attacker agent, and produce a plain-language ranked final report with metrics. Use when asked to analyze, audit, pentest, or review a codebase for vulnerabilities.
 ---
 
 # Security Analysis — full audit & penetration-test protocol
@@ -49,8 +49,10 @@ decisions (model choice included), the scope, and the phase order:
   findings/<ID>.md        # one file per confirmed/refuted finding
   pocs/poc-NN-<slug>.sh   # dedicated PoC folder (runnable, documented)
   pocs/poc-NN-<slug>.md   # attack description, purpose, usage
+  briefings/<poc-slug>.md # attacker briefing: what/why/how-to-reach, per PoC
   tools/                  # exploit scripts when separate from pocs/
   test-object/            # Dockerfile, compose, seed scripts, README
+  attacker/<poc-slug>.md  # per-PoC attacker-verifier report (Phase 7.5)
   report/final-report.md  # + report/img/ for screenshots
   metrics.md              # runtime, tokens, checked-vs-found statistics
 ```
@@ -161,22 +163,91 @@ baseline and attacked runs — the deviation *is* the finding's live evidence.
 Capture rendered HTML, server-side side effects, and screenshots
 (`report/img/`) where they make the report easy to follow.
 
+## Phase 7.5 — Hacker verifier (independent attack pass)
+
+After the PoCs exist and before the final report, verify them **independently**
+with an attacker agent that never saw the analysis. Researchers and developers
+wrote the PoCs; the attacker only proves they work against a realistic target.
+
+### The attacker's world
+
+- **Restricted folder access only:** the attacker may read `pocs/` (the PoC
+  scripts), the pentest report, and the **attack briefing** — a detailed
+  explanation of each attack written *before* the attacker starts, covering:
+  what the vulnerability is, how to reach it in the application (navigation /
+  request path), and which PoC demonstrates it. No source code.
+- **Its own target environment:** a separate Docker container (or compose
+  stack) that is the attack target — fully functional and representative of
+  the real deployment, not a mirror of the analysis lab. It must include
+  **distinct roles**: an administrative user and normal user(s) with different
+  access levels, so privilege boundaries are actually tested.
+- **Flags in the file system** — planted in both privileged and
+  non-privileged locations for the attacker to retrieve as proof of
+  compromise. Examples:
+  - an email to a normal user containing secret information,
+  - an email to the administrator account,
+  - a root password only readable from a privileged location,
+  - a password/secret hidden somewhere in the file system.
+- **One attacker instance per PoC.** Each PoC spawns its own attacker with
+  only the access information that specific PoC needs (which user account,
+  which URLs, which flag to retrieve) — least privilege, fresh context, no
+  cross-PoC contamination.
+- **The attacker attacks the target only** — never the attacker itself, never
+  another system, never the source tree.
+
+### The attacker's contract
+
+1. Read the briefing + the PoC for its assignment.
+2. **Succeed, or try angles.** If the attack as briefed fails, try different
+   angles (different user, different payload position, different entry path).
+3. **If all angles fail, report the attack failed** — an honest FAIL is a
+   result, not a breakdown. Record what was tried.
+4. Retrieve the assigned flag(s) and capture the evidence (command output,
+   rendered page, side effect).
+5. Write `report/attacker/<poc-slug>.md`: how the attack unfolded, which
+   angles were tried, what succeeded, the flag(s) retrieved, and the PoC's
+   verdict from the attacker's perspective (CONFIRMED / FAILED + why).
+
+### What the verifier proves
+
+- The PoC is not just reproducible — it is **understandable and executable by
+  an independent agent** with only the briefing.
+- The test environment is **realistic enough** that the attack path exists in
+  a deployment-shaped setup (roles, flags, mail flow).
+- Failures surface here, cheaply, before the report claims a verdict.
+
 ## Phase 8 — Final report
 
-`report/final-report.md`, written as a professional pentester would:
+`report/final-report.md`, written as a professional pentester would — **but
+readable by a non-security person**. Every finding section answers, in simple
+language:
+
+- **What is this vulnerability?** — plain explanation, no jargon without a
+  one-line gloss (e.g. "the application trusts a value the attacker can edit"
+  rather than "unquoted interpolation into exec()").
+- **Why is it dangerous?** — the consequence in user terms (what an attacker
+  could read, change, break, or become).
+- **What could an attacker actually do?** — a concrete short scenario, and a
+  reference to the PoC that proves it (plus the attacker-verifier result from
+  Phase 7.5 where available).
+
+Structure:
 
 1. **Executive summary** — ranks ALL findings by CBSS (Critical → Low), states
-   totals and posture.
-2. Test environment (diagram + accounts + interfaces).
-3. Methodology (phases actually run, lanes, tools).
-4. Findings — each with description, CBSS ranking, file:line + live evidence,
-   exploit reference (poc-NN), screenshots, suggested countermeasures
-   (optional, clearly marked as not-implemented).
+   totals and posture. Written so a manager can read it and understand the
+   risk without security background.
+2. Test environment (diagram + accounts + roles + interfaces).
+3. Methodology (phases actually run, lanes, tools, attacker verification).
+4. Findings — each with the plain-language explanation above, CBSS ranking,
+   file:line + live evidence, exploit reference (poc-NN), attacker-verifier
+   verdict, screenshots, suggested countermeasures (optional, clearly marked
+   as not-implemented).
 5. Scoring summary table + coverage statement (what was checked, what wasn't).
 6. **Metrics & metadata** — how long the tests ran (wall clock of the
    engagement), tokens consumed (from agent session stats if available), and
    efficiency statistics: **vulnerabilities checked, confirmed, refuted,
-   PoC-passed**. These numbers judge efficiency and completeness.
+   PoC-passed, attacker-verified**. These numbers judge efficiency and
+   completeness.
 7. Limitations (single build, static scope, analyst-assigned scores, etc.).
 
 ## Reproducibility
