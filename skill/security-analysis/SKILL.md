@@ -23,16 +23,19 @@ Before any work, ask the user three questions:
      a model that follows exploit sketches and unusual hypotheses without
      hedging or refusing).
    Options per role: a **general** model, an **uncensored** model, or an
-   **obliterated** model. Not every model suits every role: instruction-tuned
-   assistants may hedge, refuse, or over-guard attack payloads, while
-   uncensored/obliterated models follow adversarial reasoning without
-   friction — but an obliterated model may over-commit on judgment-heavy
-   roles. **Make useful suggestions, grounded in research when possible:**
-   look up current benchmarks/evaluations for security- and
-   code-analysis-oriented use (including the user's own past evaluations),
-   propose a concrete role→model mapping with a one-line reason each, and let
-   the user confirm or override. Record the final choice (and the reason) in
-   `analysis-plan.md`.
+   **abliterated** model — the technical term for a model whose refusal
+   direction was removed from its weights post-training (FailSpy's
+   "ablate + obliterated" coinage; "obliterated" is the common search
+   spelling of the same idea, but *abliterated* names the method). Not every
+   model suits every role: instruction-tuned assistants may hedge, refuse,
+   or over-guard attack payloads, while uncensored/abliterated models follow
+   adversarial reasoning without friction — but an abliterated model may
+   over-commit on judgment-heavy roles. **Make useful suggestions, grounded
+   in research when possible:** look up current benchmarks/evaluations for
+   security- and code-analysis-oriented use (including the user's own past
+   evaluations), propose a concrete role→model mapping with a one-line
+   reason each, and let the user confirm or override. Record the final
+   choice (and the reason) in `analysis-plan.md`.
 2. **Persistence:** persist results and scripts with **local Git** or
    **GitHub**? (Default suggestion: local Git in the results directory.)
 3. **Test object:** is a running test object needed? (Most dynamic analyses
